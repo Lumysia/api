@@ -1,19 +1,40 @@
-# xiaoyuzhou-feeds
+# api
 
-Podcast RSS feeds for shows hosted on [Xiaoyuzhou](https://www.xiaoyuzhoufm.com), which does not publish feeds for the shows it hosts. A scheduled GitHub Actions run reads each show's public page every hour and GitHub Pages serves the result, so any podcast app can subscribe.
+A small API made of static files. GitHub Actions rebuilds it every hour and GitHub Pages serves it, so there is no server to run. It suits anything that can be worked out ahead of time and fetched with a plain GET.
 
-## Feeds
+[`index.json`](https://lumysia.github.io/api/index.json) lists every live URL.
 
-| Show | Feed |
-|---|---|
-| 水母多多 | https://lumysia.github.io/xiaoyuzhou-feeds/6b3317947fb1ebc5da9062cf.xml |
+## Endpoints
 
-## Adding a show
+### `podcast`
 
-Put the show's id (the 24-character part of `https://www.xiaoyuzhoufm.com/podcast/<id>`) on its own line in `podcasts.txt`. The push triggers a build; the feed appears at `https://lumysia.github.io/xiaoyuzhou-feeds/<id>.xml`.
+RSS feeds for podcasts whose platform doesn't publish one. Subscribe to the URL in any podcast app.
 
-## How it works
+```
+https://lumysia.github.io/api/podcast/<platform>/<id>.xml
+```
 
-`build.py` (standard library only) reads the JSON that the show page embeds, fetches show notes from each new episode's page, and keeps every episode it has seen in `data/<id>.json`. The show page only lists recent episodes, so a feed holds everything published since the show was added here, plus whatever the page listed at that time. Paid or private episodes have no public audio and are skipped.
+| Platform | `platform` | `id` |
+|---|---|---|
+| [Xiaoyuzhou](https://www.xiaoyuzhoufm.com) | `xiaoyuzhou` | the last part of `https://www.xiaoyuzhoufm.com/podcast/<id>` |
 
-Run it locally with `python3 build.py`.
+A feed holds the episodes the show's page currently lists, about the latest 15 on Xiaoyuzhou. Episodes without public audio, such as paid ones, are left out.
+
+## Configuration
+
+Everything served is an entry in `config.toml`:
+
+```toml
+[[endpoints.podcast]]
+platform = "xiaoyuzhou"
+id = "<id>"
+name = "My name for it" # optional, replaces the show's own title
+```
+
+Pushing the change to `main` builds and publishes it.
+
+To run your own copy, fork the repo, set `base_url` and your entries in `config.toml`, choose "GitHub Actions" as the source under Settings → Pages, and enable the workflows in the Actions tab.
+
+## Development
+
+Python 3.12 or newer, no dependencies. `python3 build.py` writes the site to `site/`. How the pieces fit together, and how to add a platform or an endpoint, is in [AGENTS.md](AGENTS.md).

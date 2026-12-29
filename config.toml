@@ -1,0 +1,5 @@
+base_url = "https://lumysia.github.io/api"
+
+[[endpoints.podcast]] # 水母多多
+platform = "xiaoyuzhou"
+id = "6b3317947fb1ebc5da9062cf"

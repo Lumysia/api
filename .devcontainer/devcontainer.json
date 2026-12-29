@@ -1,4 +1,4 @@
 {
-  "name": "xiaoyuzhou-feeds",
+  "name": "api",
   "image": "mcr.microsoft.com/devcontainers/python:3"
 }
