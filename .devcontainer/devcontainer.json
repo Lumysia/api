@@ -1,0 +1,4 @@
+{
+  "name": "xiaoyuzhou-feeds",
+  "image": "mcr.microsoft.com/devcontainers/python:3"
+}
